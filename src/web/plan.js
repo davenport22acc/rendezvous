@@ -112,7 +112,9 @@ function renderPeople(v) {
     const via = p.agent && p.agent !== 'Web' ? ` · via ${p.agent}` : '';
     return h('div', { class: 'person' }, av, h('div', {},
       h('div', { class: 'name' }, p.name, p.role === 'organizer' ? ' (organizer)' : '', p.id === v.me.id ? ' · you' : ''),
-      h('div', { class: 'meta' }, (v.status === 'voting' ? p.voted : p.answered) ? h('span', { class: 'tick' }, '✓ ') : '', state, via)));
+      h('div', { class: 'meta' }, (v.status === 'voting' ? p.voted : p.answered) ? h('span', { class: 'tick' }, '✓ ') : '', state, via)),
+      v.me.role === 'organizer' && p.id !== v.me.id && !['agreed', 'cancelled'].includes(v.status)
+        ? h('button', { type: 'button', class: 'x', 'aria-label': `Remove ${p.name}`, onclick: () => removePerson(p) }, '×') : null);
   }));
 }
 
@@ -301,6 +303,11 @@ $('#btnCancel').addEventListener('click', async () => {
   if (!confirm('Cancel this plan for everyone?')) return;
   try { view = (await api('POST', `/api/c/${id}/cancel`, { token })).view; render(); } catch (err) { alert(err.message); }
 });
+
+async function removePerson(p) {
+  if (!confirm(`Remove ${p.name} from this plan?`)) return;
+  try { view = (await api('DELETE', `/api/c/${id}/participants/${p.id}`, { token })).view; render(); } catch (err) { alert(err.message); }
+}
 
 copyButtons();
 boot();

@@ -25,7 +25,7 @@ test('MCP server lists tools with instructions', async () => {
   const a = await agent('probe');
   const { tools } = await a.client.listTools();
   const names = tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ['rendezvous_create_plan', 'rendezvous_finalize', 'rendezvous_generate_proposals', 'rendezvous_get_plan', 'rendezvous_join_plan', 'rendezvous_submit_constraints', 'rendezvous_update_task', 'rendezvous_vote']);
+  assert.deepEqual(names, ['rendezvous_create_plan', 'rendezvous_finalize', 'rendezvous_generate_proposals', 'rendezvous_get_plan', 'rendezvous_join_plan', 'rendezvous_remove_participant', 'rendezvous_submit_constraints', 'rendezvous_update_task', 'rendezvous_vote']);
   assert.match(a.client.getInstructions(), /never invent/);
   await a.client.close();
 });

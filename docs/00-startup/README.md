@@ -13,3 +13,6 @@
 | [09 Roadmap and OKRs](09-roadmap-and-okrs.md) | What comes next? |
 | [10 Pitch narrative](10-pitch-narrative.md) | The story in nine sentences |
 | [11 Streams B2B and B2C](11-streams-b2b-b2c.md) | Who pays, who grows the network, how they connect |
+| [12 Pitch scripts](12-pitch-scripts.md) | Video storylines, elevator and long pitch |
+| [13 Critical review](13-critical-review.md) | Red team: startup, sellability, security, moat, exit |
+| [14 GTM validation playbook](14-gtm-validation-playbook.md) | ICP, messaging, pricing test, 6-week plan |

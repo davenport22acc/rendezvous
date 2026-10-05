@@ -84,6 +84,15 @@ export function agentCard(baseUrl) {
 
 const escHtml = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
+/** Client IP for rate limiting. Behind a reverse proxy set RDV_TRUST_PROXY=1, otherwise all users share one bucket. */
+export function clientIp(req, trustProxy = process.env.RDV_TRUST_PROXY === '1') {
+  if (trustProxy) {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+    if (xff.length) return xff[xff.length - 1]; // the address seen by our proxy (last hop), not client-controlled entries
+  }
+  return req.socket.remoteAddress;
+}
+
 export function createServer({ service, baseUrl }) {
   // Invite pages get Open Graph tags so WhatsApp, Teams, iMessage show a rich preview.
   // Only public invite info is used (title, organiser, window); never constraints or names of others.
@@ -115,7 +124,7 @@ export function createServer({ service, baseUrl }) {
     const parts = url.pathname.split('/').filter(Boolean); // ['api','c',id,...]
     const m = req.method;
     if (parts.length === 2 && parts[1] === 'c' && m === 'POST') {
-      if (!creates.allow(req.socket.remoteAddress)) return send(res, 429, { error: 'rate_limited', message: 'Too many plans created, try later' });
+      if (!creates.allow(clientIp(req))) return send(res, 429, { error: 'rate_limited', message: 'Too many plans created, try later' });
       const r = await service.create(await readJson(req));
       return send(res, 201, r);
     }
@@ -133,6 +142,7 @@ export function createServer({ service, baseUrl }) {
     if (sub === 'finalize' && m === 'POST') return send(res, 200, await service.finalize(id, tok(), (await body()).proposalId));
     if (sub === 'reopen' && m === 'POST') return send(res, 200, await service.reopen(id, tok()));
     if (sub === 'cancel' && m === 'POST') return send(res, 200, await service.cancel(id, tok()));
+    if (parts[3] === 'participants' && parts[4] && m === 'DELETE') return send(res, 200, await service.removeParticipant(id, tok(), parts[4]));
     if (parts[3] === 'tasks' && parts[4] && m === 'PATCH') return send(res, 200, await service.updateTask(id, tok(), parts[4], await body()));
     if (sub === 'calendar.ics' && m === 'GET') {
       const ics = await service.calendarIcs(id, tok());
@@ -155,7 +165,7 @@ export function createServer({ service, baseUrl }) {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     try {
-      if (!general.allow(req.socket.remoteAddress)) return send(res, 429, { error: 'rate_limited', message: 'Slow down' });
+      if (!general.allow(clientIp(req))) return send(res, 429, { error: 'rate_limited', message: 'Slow down' });
       const p = url.pathname;
       if (p === '/health') return send(res, 200, { ok: true, version: '0.1.0' });
       if (p === '/mcp') return await mcp(req, res);

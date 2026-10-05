@@ -123,6 +123,7 @@ export class Service {
   finalize(id, token, proposalId) { return this.mutate(id, token, (c, p) => M.finalize(c, p.id, proposalId, this.now())); }
   reopen(id, token) { return this.mutate(id, token, (c, p) => M.reopen(c, p.id, this.now())); }
   cancel(id, token) { return this.mutate(id, token, (c, p) => M.cancel(c, p.id, this.now())); }
+  removeParticipant(id, token, targetId) { return this.mutate(id, token, (c, p) => M.removeParticipant(c, p.id, targetId, this.now())); }
   updateTask(id, token, taskId, patch) { return this.mutate(id, token, (c, p) => M.updateTask(c, p.id, taskId, patch, this.now())); }
 
   async calendarIcs(id, token) {

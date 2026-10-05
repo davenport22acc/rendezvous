@@ -17,21 +17,24 @@ export class DomainError extends Error {
   }
 }
 
+// Free text from users reaches other people's agents: strip control and bidi-override characters.
+const clean = (v) => v.replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+const text = (max) => z.string().transform(clean).pipe(z.string().min(1).max(max));
 const tag = z.string().trim().min(1).max(32).transform((s) => s.toLowerCase().replace(/\s+/g, '-'));
-const name = z.string().trim().min(1).max(60);
+const name = text(60);
 const agent = z.string().trim().max(40).optional();
 
 export const OptionInput = z.object({
-  title: z.string().trim().min(1).max(100),
+  title: text(100),
   kind: z.enum(['destination', 'venue', 'activity']).default('destination'),
-  location: z.string().trim().max(100).optional(),
+  location: text(100).optional(),
   estCostPerPerson: z.number().nonnegative().max(100000).optional(),
   tags: z.array(tag).max(15).default([]),
   url: z.string().url().max(500).optional(),
 });
 
 export const CreateInput = z.object({
-  title: z.string().trim().min(1).max(120),
+  title: text(120),
   kind: z.enum(['trip', 'meetup']).default('trip'),
   timezone: z.string().default('Europe/Vienna').refine(isValidTimeZone, 'Unknown IANA time zone'),
   currency: z.string().trim().length(3).default('EUR').transform((s) => s.toUpperCase()),
@@ -292,6 +295,20 @@ export function reopen(c, pid, now = Date.now()) {
   c.status = 'collecting';
   logEvent(c, 'reopened', pid, now);
   touch(c, now);
+}
+
+/** Organizer removes a participant (e.g. a stranger who got a forwarded invite link). */
+export function removeParticipant(c, pid, targetId, now = Date.now()) {
+  requireOrganizer(c, pid);
+  if (targetId === pid) throw new DomainError('invalid_input', 'The organizer cannot remove themselves; cancel the plan instead');
+  if (c.status === 'agreed' || c.status === 'cancelled') throw new DomainError('wrong_state', `Cannot remove people when the plan is ${c.status}`, 409);
+  const idx = c.participants.findIndex((x) => x.id === targetId);
+  if (idx < 0) throw new DomainError('not_found', 'Participant not found', 404);
+  const [gone] = c.participants.splice(idx, 1);
+  if (c.status === 'voting' || c.status === 'stalled') { archiveRounds(c); c.status = 'collecting'; }
+  logEvent(c, 'participant_removed', pid, now, { removed: gone.id });
+  touch(c, now);
+  return { removed: gone.name };
 }
 
 export function cancel(c, pid, now = Date.now()) {

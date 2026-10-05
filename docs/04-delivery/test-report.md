@@ -7,7 +7,8 @@ Date: 5 October 2026. Environment: Node 22.22, Linux, Chromium (Playwright 1.5x)
 |---|---|---|---|
 | Unit (`test/unit`) | 49 | 49 | 0 |
 | Integration (`test/integration`) | 10 | 10 | 0 |
-| **Total `npm test`** | **59** | **59** | **0** |
+| Security (`test/security`) | 7 | 7 | 0 |
+| **Total `npm test`** | **66** | **66** | **0** |
 | Browser journey (`test/e2e/ui_journey.py`) | 1 | 1 | 0 |
 | Simulation (`npm run simulate`) | 1 | agreed in round 2 | |
 
@@ -26,3 +27,7 @@ Date: 5 October 2026. Environment: Node 22.22, Linux, Chromium (Playwright 1.5x)
 | D5 | Customer review | "✓ still voting" shown in participant list | Tick reflects the current phase |
 | D6 | Customer review | Task rows squeezed on phones; disabled checkboxes looked broken | Mobile layout; status text for others' tasks |
 | D7 | Code review | Reopen after 3 rounds would display "round 4 of 3" | Reopen archives rounds |
+| D8 | Red team | Solver DoS 2.4 s per worst-case solve | Index + precompute, 0.3 s |
+| D9 | Red team | No way to remove an intruder from a forwarded link | Organizer removal |
+| D10 | Red team | Rate limit ineffective behind proxy | Trusted proxy setting |
+| D11 | Red team | Prompt injection via user text into agents | Sanitising + untrusted-data labelling |
