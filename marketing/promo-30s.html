@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rendezvous: 30s Promo</title>
+<style>
+  :root { --paper:#f5f0e6; --card:#fffdf8; --ink:#1f1b16; --ink2:#5b5348; --line:#d9cfbd; --signal:#c4512f; --go:#2f6b4f; --gosoft:#dcebe1; --no:#9a3b2a; --nosoft:#f4ddd5;
+    --serif:'Fraunces','DejaVu Serif',Georgia,serif; --sans:'Instrument Sans','DejaVu Sans',system-ui,sans-serif; }
+  html,body{margin:0;height:100%;background:#111;}
+  #stage{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--sans);margin:0 auto;}
+  .scene{position:absolute;inset:0;opacity:0;}
+  .cap{position:absolute;left:80px;right:80px;bottom:70px;font:600 46px/1.15 var(--serif);letter-spacing:-0.01em;}
+  .cap small{display:block;font:500 24px/1.4 var(--sans);color:var(--ink2);margin-top:12px;letter-spacing:0;}
+  .bubble{position:absolute;max-width:420px;padding:14px 20px;border-radius:22px;font:500 24px/1.3 var(--sans);background:var(--card);border:1px solid var(--line);box-shadow:0 2px 0 rgba(0,0,0,.04);}
+  .bubble.me{background:#dcf5d0;border-color:#bfe3ad;}
+  .counter{position:absolute;right:80px;top:60px;font:600 96px/1 var(--serif);color:var(--signal);}
+  .counter span{display:block;font:500 22px var(--sans);color:var(--ink2);text-align:right;}
+  .agent{position:absolute;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;text-align:center;font:600 22px/1.15 var(--sans);color:#fff;}
+  .agent i{display:block;font-style:normal;font-size:15px;font-weight:500;opacity:.85;margin-top:4px;}
+  .wall{position:absolute;width:6px;background:var(--ink);border-radius:3px;}
+  .hub{z-index:2;position:absolute;left:565px;top:180px;width:150px;height:150px;border-radius:50%;background:var(--signal);display:grid;place-items:center;color:#fff;font:600 22px var(--serif);}
+  .busy{position:absolute;width:64px;height:30px;border-radius:7px;background:repeating-linear-gradient(135deg,var(--nosoft) 0 6px,#fff 6px 12px);border:2px solid var(--no);}
+  .card{position:absolute;left:330px;top:70px;width:620px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 32px;display:grid;grid-template-columns:130px 1fr;gap:26px;}
+  .datebox{background:var(--ink);color:var(--paper);border-radius:16px;text-align:center;padding:18px 6px;font-family:var(--serif);}
+  .datebox b{display:block;font-size:56px;line-height:1;font-weight:500;}
+  .datebox span{font:500 18px var(--sans);opacity:.85;}
+  .card h3{margin:0 0 6px;font:600 36px var(--serif);}
+  .reason{font:500 20px/1.5 var(--sans);color:var(--ink2);}
+  .reason::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--go);margin-right:10px;vertical-align:middle;}
+  .votes{display:flex;gap:10px;margin-top:16px;}
+  .vote{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px var(--sans);color:#fff;background:#cfc6b5;}
+  .vote.on{background:var(--go);}
+  .confirm{position:absolute;right:120px;top:400px;background:var(--ink);color:var(--paper);border-radius:18px;padding:16px 22px;font:500 22px/1.35 var(--sans);width:330px;}
+  .confirm b{color:#ffd9cc;}
+  .task{position:absolute;left:300px;width:680px;display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 22px;font:500 26px var(--sans);}
+  .box{width:32px;height:32px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:700;}
+  .box.on{background:var(--go);border-color:var(--go);}
+  .owner{font:500 20px var(--sans);color:var(--ink2);}
+  .logo{position:absolute;left:50%;top:190px;transform:translateX(-50%);display:flex;align-items:center;gap:22px;font:600 92px/1 var(--serif);letter-spacing:-0.02em;}
+  .mark{width:96px;height:96px;border-radius:24px;background:var(--ink);position:relative;}
+  .mark::after{content:'';position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:var(--signal);}
+  .claim{position:absolute;left:0;right:0;top:330px;text-align:center;font:500 40px var(--serif);}
+  .sub{position:absolute;left:0;right:0;top:410px;text-align:center;font:500 26px var(--sans);color:var(--ink2);}
+  .url{position:absolute;left:0;right:0;top:500px;text-align:center;font:600 24px var(--sans);color:var(--signal);}
+  .progress{position:absolute;left:0;bottom:0;height:5px;background:var(--signal);}
+  .controls{text-align:center;margin:14px;font:14px system-ui;color:#ddd;}
+  .controls button{font:inherit;padding:6px 14px;border-radius:999px;border:0;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- S1 0-5s: the group chat pain -->
+  <div class="scene" id="s1">
+    <div class="counter"><b id="cnt">0</b><span>Nachrichten</span></div>
+    <div class="bubble" style="left:80px;top:60px">Wann habt ihr Zeit? 🙂</div>
+    <div class="bubble me" style="left:380px;top:130px">Ich kann nur Samstag</div>
+    <div class="bubble" style="left:110px;top:200px">Lissabon ist mir zu teuer</div>
+    <div class="bubble me" style="left:470px;top:270px">Hat wer schon gebucht??</div>
+    <div class="bubble" style="left:60px;top:340px">Sorry, erst jetzt gesehen</div>
+    <div class="bubble me" style="left:520px;top:400px">Also doch nächstes Monat?</div>
+    <div class="cap">Jeder Gruppenplan stirbt im Gruppenchat.</div>
+  </div>
+  <!-- S2 5-10s: agents that don't talk -->
+  <div class="scene" id="s2">
+    <div class="agent" style="left:110px;top:120px;background:#2d5d86">Copilot<i>Sara</i></div>
+    <div class="agent" style="left:340px;top:60px;background:#2f6b4f">ChatGPT<i>Anna</i></div>
+    <div class="agent" style="left:570px;top:150px;background:#9a3b2a">Claude<i>David</i></div>
+    <div class="agent" style="left:800px;top:60px;background:#7a5c9e">Gemini<i>Ben</i></div>
+    <div class="agent" style="left:1030px;top:120px;background:#b07a1e">ohne<br>Agent<i>Mia</i></div>
+    <div class="wall" style="left:302px;top:80px;height:200px"></div>
+    <div class="wall" style="left:532px;top:80px;height:200px"></div>
+    <div class="wall" style="left:762px;top:80px;height:200px"></div>
+    <div class="wall" style="left:992px;top:80px;height:200px"></div>
+    <div class="cap">Alle haben einen Agenten.<small>Aber Copilot redet nicht mit ChatGPT, und Mia hat gar keinen.</small></div>
+  </div>
+  <!-- S3 10-16s: converge on the neutral table, busy only -->
+  <div class="scene" id="s3">
+    <svg width="1280" height="720" style="position:absolute;inset:0" id="paths"></svg>
+    <div class="hub" id="hub">Rendezvous</div>
+    <div class="cap">Rendezvous ist der neutrale Tisch.<small>Geteilt werden nur Busy-Zeiten und Wünsche. Niemand sieht deinen Kalender.</small></div>
+  </div>
+  <!-- S4 16-22s: fair proposal, human says yes -->
+  <div class="scene" id="s4">
+    <div class="card">
+      <div class="datebox"><b>13</b><span>Nov<br>Fr bis So</span></div>
+      <div>
+        <h3>Kaprun</h3>
+        <div class="reason">Alle 5 können</div>
+        <div class="reason">Im Budget von allen</div>
+        <div class="reason">Ski für alle, keine Party für Ben</div>
+        <div class="votes" id="votes"><div class="vote">S</div><div class="vote">A</div><div class="vote">D</div><div class="vote">B</div><div class="vote">M</div></div>
+      </div>
+    </div>
+    <div class="confirm" id="confirm">Claude: „Kaprun, 13. bis 15. Nov passt für alle. <b>Soll ich zusagen?</b>“</div>
+    <div class="cap">Faire Vorschläge, in Minuten.<small>Und ein Ja gibt es nur mit deinem OK.</small></div>
+  </div>
+  <!-- S5 22-27s: who books what -->
+  <div class="scene" id="s5">
+    <div class="task" style="top:60px"><div class="box">✓</div><div>Zug Zürich nach Kaprun</div><div class="owner">Ben</div></div>
+    <div class="task" style="top:150px"><div class="box">✓</div><div>Unterkunft für 5</div><div class="owner">David</div></div>
+    <div class="task" style="top:240px"><div class="box">✓</div><div>Skipässe</div><div class="owner">Anna</div></div>
+    <div class="task" style="top:330px"><div class="box">✓</div><div>Im Kalender von allen</div><div class="owner">automatisch</div></div>
+    <div class="cap">Und dann ist klar, wer was bucht.</div>
+  </div>
+  <!-- S6 27-30s: brand -->
+  <div class="scene" id="s6">
+    <div class="logo"><div class="mark"></div>Rendezvous</div>
+    <div class="claim">Ein Plan. Jeder Kalender. Jeder Agent.</div>
+    <div class="sub">Für Teams in Copilot. Für Freunde in WhatsApp.</div>
+    <div class="url">Jetzt Pilotpartner werden</div>
+  </div>
+  <div class="progress" id="prog"></div>
+</div>
+<div class="controls"><button id="play">▶ Abspielen</button></div>
+<script>
+const D = 30;
+const SCENES = [['s1',0,5.2],['s2',5,10.2],['s3',10,16.2],['s4',16,22.2],['s5',22,27.2],['s6',27,30.5]];
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const agents = [[185,195,'#2d5d86'],[415,135,'#2f6b4f'],[1105,195,'#b07a1e'],[875,135,'#7a5c9e'],[640,490,'#9a3b2a']];
+const svg = $('paths');
+agents.forEach(([x, y, c], i) => {
+  svg.insertAdjacentHTML('beforeend', `<path id="p${i}" d="M${x} ${y} Q ${(x + 640) / 2} ${y < 300 ? y - 60 : y + 40}, 640 255" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><circle id="d${i}" r="44" cx="${x}" cy="${y}" fill="${c}"/>`);
+  for (let k = 0; k < 2; k++) $('s3').insertAdjacentHTML('beforeend', `<div class="busy" id="b${i}${k}"></div>`);
+});
+document.querySelectorAll('#paths path').forEach((p) => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.dataset.len = L; });
+
+function render(t) {
+  for (const [id, a, b] of SCENES) {
+    const el = $(id);
+    const fin = clamp((t - a) / 0.4), fout = clamp((b - t) / 0.4);
+    el.style.opacity = Math.min(fin, fout);
+    el.style.transform = `translateY(${(1 - ease(fin)) * 18}px)`;
+  }
+  // S1 bubbles pop in, counter climbs
+  [...$('s1').querySelectorAll('.bubble')].forEach((b, i) => {
+    const k = ease((t - 0.3 - i * 0.55) / 0.35);
+    b.style.opacity = k; b.style.transform = `scale(${0.85 + 0.15 * k})`;
+  });
+  $('cnt').textContent = Math.round(47 * ease(t / 4.4));
+  // S2 walls rise
+  [...$('s2').querySelectorAll('.wall')].forEach((w, i) => { w.style.transform = `scaleY(${ease((t - 6.6 - i * 0.2) / 0.5)})`; w.style.transformOrigin = 'top'; });
+  [...$('s2').querySelectorAll('.agent')].forEach((a, i) => { a.style.transform = `scale(${0.6 + 0.4 * ease((t - 5.2 - i * 0.15) / 0.4)})`; });
+  // S3 paths draw, busy blocks travel to the hub
+  document.querySelectorAll('#paths path').forEach((p, i) => {
+    p.style.strokeDashoffset = p.dataset.len * (1 - ease((t - 10.3 - i * 0.15) / 1.2));
+    for (let k = 0; k < 2; k++) {
+      const b = $(`b${i}${k}`);
+      const u = ease((t - 11.6 - i * 0.2 - k * 0.6) / 1.4);
+      const pt = p.getPointAtLength(p.dataset.len * u);
+      b.style.left = `${pt.x - 32}px`; b.style.top = `${pt.y - 15}px`;
+      b.style.opacity = u > 0 && u < 0.8 ? 1 : 0;
+    }
+  });
+  $('hub').style.transform = `scale(${1 + 0.06 * Math.sin(Math.max(0, t - 12) * 5) * clamp((15 - t) / 3)})`;
+  // S4 votes turn green, confirm bubble
+  $('confirm').style.opacity = ease((t - 17.6) / 0.4) * (1 - ease((t - 19.6) / 0.3));
+  [...$('votes').children].forEach((v, i) => v.classList.toggle('on', t > 18.4 + i * 0.45));
+  // S5 tasks tick
+  [...$('s5').querySelectorAll('.task')].forEach((tk, i) => {
+    const k = ease((t - 22.3 - i * 0.35) / 0.35);
+    tk.style.opacity = k; tk.style.transform = `translateX(${(1 - k) * -40}px)`;
+    tk.querySelector('.box').classList.toggle('on', t > 23.6 + i * 0.6);
+  });
+  // S6 brand
+  $('s6').querySelector('.logo').style.transform = `translateX(-50%) scale(${0.9 + 0.1 * ease((t - 27) / 0.6)})`;
+  $('prog').style.width = `${(100 * t) / D}%`;
+}
+window.render = render;
+render(0);
+let start = null;
+$('play').onclick = () => { start = performance.now(); requestAnimationFrame(function loop(now) { const t = (now - start) / 1000; render(Math.min(t, D)); if (t < D) requestAnimationFrame(loop); }); };
+</script>
+</body>
+</html>
