@@ -1,0 +1,153 @@
+openapi: 3.1.0
+info:
+  title: Rendezvous API
+  version: 0.1.0
+  description: |
+    REST interface of Rendezvous. The same service is exposed to AI agents via MCP at /mcp.
+    Authentication: capability tokens. The organizer gets a token on create, members on join.
+    Send it as `Authorization: Bearer <token>`. Tokens are stored only as SHA-256 hashes.
+servers:
+  - url: http://localhost:8787
+components:
+  securitySchemes:
+    participantToken: { type: http, scheme: bearer }
+  schemas:
+    Error:
+      type: object
+      properties: { error: { type: string }, message: { type: string } }
+    Option:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 100 }
+        kind: { type: string, enum: [destination, venue, activity] }
+        location: { type: string }
+        estCostPerPerson: { type: number, minimum: 0 }
+        tags: { type: array, items: { type: string }, maxItems: 15 }
+        url: { type: string, format: uri }
+    CreateRequest:
+      type: object
+      required: [title, window, duration, organizer]
+      properties:
+        title: { type: string, maxLength: 120 }
+        kind: { type: string, enum: [trip, meetup], default: trip }
+        timezone: { type: string, default: Europe/Vienna }
+        currency: { type: string, default: EUR }
+        window:
+          type: object
+          required: [from, to]
+          properties: { from: { type: string, format: date }, to: { type: string, format: date } }
+        duration:
+          type: object
+          required: [unit, value]
+          properties: { unit: { type: string, enum: [days, hours] }, value: { type: number } }
+        dailyHours: { type: object, properties: { from: { type: string, example: '18:00' }, to: { type: string, example: '23:00' } } }
+        blockingHours: { type: object, description: 'Trip mode: a busy block inside these local hours blocks the day', properties: { from: { type: string }, to: { type: string } } }
+        options: { type: array, items: { $ref: '#/components/schemas/Option' }, maxItems: 12 }
+        expectedParticipants: { type: integer, minimum: 2, maximum: 20 }
+        minAttendance: { type: integer, minimum: 1 }
+        organizer: { type: object, required: [name], properties: { name: { type: string }, agent: { type: string } } }
+    Constraints:
+      type: object
+      properties:
+        busy: { type: array, items: { type: object, properties: { start: { type: string, format: date-time }, end: { type: string, format: date-time } } } }
+        busyDates: { type: array, items: { type: string, format: date } }
+        icsUrl: { type: string, description: 'https or webcal iCal link; read once, never stored' }
+        budgetMaxPerPerson: { type: [number, 'null'] }
+        mustHaves: { type: array, items: { type: string } }
+        dealbreakers: { type: array, items: { type: string } }
+        preferredWeekdays: { type: array, items: { type: integer, minimum: 0, maximum: 6 } }
+        origin: { type: string }
+    Vote:
+      type: object
+      required: [votes]
+      properties:
+        votes:
+          type: array
+          items:
+            type: object
+            required: [proposalId, decision]
+            properties:
+              proposalId: { type: string }
+              decision: { type: string, enum: [yes, no] }
+              reason: { type: string, enum: [dates, option, budget, other] }
+        humanConfirmed: { type: boolean, description: 'Must be true if any vote is yes' }
+    View:
+      type: object
+      description: Privacy-filtered state for the calling participant (see model.viewFor)
+    TokenResponse:
+      type: object
+      properties:
+        token: { type: string }
+        participantId: { type: string }
+        links: { type: object, properties: { inviteUrl: { type: string }, personalUrl: { type: string }, inviteCode: { type: string }, coordinationId: { type: string } } }
+        view: { $ref: '#/components/schemas/View' }
+    Mutation:
+      type: object
+      properties: { result: { type: object }, view: { $ref: '#/components/schemas/View' } }
+  responses:
+    Err: { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+paths:
+  /api/c:
+    post:
+      summary: Create a plan
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateRequest' } } } }
+      responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }, '400': { $ref: '#/components/responses/Err' }, '429': { $ref: '#/components/responses/Err' } }
+  /api/c/{id}/invite:
+    post:
+      summary: Public preview for an invite code
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { code: { type: string } } } } } }
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Err' } }
+  /api/c/{id}/join:
+    post:
+      summary: Join with invite code
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [code, name], properties: { code: { type: string }, name: { type: string }, agent: { type: string } } } } } }
+      responses: { '201': { description: Joined, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }, '409': { $ref: '#/components/responses/Err' } }
+  /api/c/{id}:
+    get:
+      summary: Get my view of the plan
+      security: [{ participantToken: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/View' } } } }, '401': { $ref: '#/components/responses/Err' } }
+  /api/c/{id}/constraints:
+    put:
+      summary: Submit or replace my availability and preferences (only while collecting)
+      security: [{ participantToken: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Constraints' } } } }
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Mutation' } } } }, '409': { $ref: '#/components/responses/Err' }, '422': { $ref: '#/components/responses/Err' } }
+  /api/c/{id}/propose:
+    post: { summary: Organizer starts a voting round, security: [{ participantToken: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK }, '403': { $ref: '#/components/responses/Err' } } }
+  /api/c/{id}/vote:
+    post:
+      summary: Vote in the current round
+      security: [{ participantToken: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Vote' } } } }
+      responses: { '200': { description: 'OK; result.outcome is pending, agreed, next_round or stalled' }, '422': { $ref: '#/components/responses/Err' } }
+  /api/c/{id}/finalize:
+    post: { summary: Organizer picks a majority proposal, security: [{ participantToken: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK }, '409': { $ref: '#/components/responses/Err' } } }
+  /api/c/{id}/reopen:
+    post: { summary: Organizer reopens answers (archives rounds), security: [{ participantToken: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK } } }
+  /api/c/{id}/cancel:
+    post: { summary: Organizer cancels the plan, security: [{ participantToken: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK } } }
+  /api/c/{id}/tasks/{taskId}:
+    patch:
+      summary: Claim, complete or annotate an execution task
+      security: [{ participantToken: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { name: taskId, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { status: { type: string, enum: [open, done] }, note: { type: string }, claim: { type: boolean } } } } } }
+      responses: { '200': { description: OK }, '403': { $ref: '#/components/responses/Err' } }
+  /api/c/{id}/calendar.ics:
+    get:
+      summary: Agreed plan as iCalendar (token via ?t= because calendar apps cannot send headers)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { name: t, in: query, required: true, schema: { type: string } }]
+      responses: { '200': { description: text/calendar } }
+  /mcp:
+    post: { summary: MCP Streamable HTTP endpoint (stateless, JSON responses), responses: { '200': { description: JSON-RPC response } } }
+  /.well-known/agent-card.json:
+    get: { summary: A2A-style agent card for discovery, responses: { '200': { description: OK } } }
+  /health:
+    get: { summary: Liveness, responses: { '200': { description: OK } } }

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connect your agent · Rendezvous</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28">Rendezvous</a>
+    <nav><a href="/">Start a plan</a></nav>
+  </header>
+  <h1>Let your agent negotiate for you</h1>
+  <p class="lede">Rendezvous speaks MCP, the open protocol most AI assistants use for tools. Connect it once, then tell your assistant things like "Join this trip with Anna and Ben, I'm busy the weekend of the 14th and nothing over 600 euros."</p>
+
+  <div class="card">
+    <h2>Server address</h2>
+    <div class="copy"><input id="mcpUrl" readonly><button class="btn small" data-copy="mcpUrl" type="button">Copy</button></div>
+    <p class="hint">Streamable HTTP transport, no login needed. Each plan is protected by its own links.</p>
+  </div>
+
+  <div class="card">
+    <h3>Claude (claude.ai, desktop, mobile)</h3>
+    <p>Settings, Connectors, Add custom connector. Paste the server address and give it the name Rendezvous.</p>
+    <h3>ChatGPT</h3>
+    <p>Enable developer mode for connectors in settings, create a connector with the server address.</p>
+    <h3>Other agents and frameworks</h3>
+    <p>Any MCP client works. A2A-style discovery is published at <code>/.well-known/agent-card.json</code>. Plain REST is described in <a href="/openapi.yaml">openapi.yaml</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2>What your agent can do</h2>
+    <ul>
+      <li><code>rendezvous_create_plan</code> starts a plan and returns the invite link</li>
+      <li><code>rendezvous_join_plan</code> joins from an invite link</li>
+      <li><code>rendezvous_submit_constraints</code> sends busy times (never event details) and preferences</li>
+      <li><code>rendezvous_get_plan</code> shows status, proposals and tasks</li>
+      <li><code>rendezvous_vote</code> votes; a yes needs your explicit confirmation</li>
+      <li><code>rendezvous_generate_proposals</code>, <code>rendezvous_finalize</code> for organizers</li>
+      <li><code>rendezvous_update_task</code> claims or ticks off bookings</li>
+    </ul>
+    <p class="warn">Your agent never commits you without asking: a yes vote is rejected unless your agent confirms that you approved it.</p>
+  </div>
+
+  <div class="card">
+    <h3>Example prompt</h3>
+<pre>Use Rendezvous. Create a 3-day trip "Ski opening" between 2026-12-01 and 2026-12-20
+with options Ischgl (skiing, party, ~700 EUR) and Kaprun (skiing, quiet, ~500 EUR).
+I'm David, we'll be 4. Read my calendar for busy days and submit them.
+Send me the invite link so I can post it in our group chat.</pre>
+  </div>
+  <footer>Rendezvous v0.1 · <a href="/">Home</a></footer>
+</div>
+<script src="/static/connect.js" type="module"></script>
+</body>
+</html>
