@@ -12,3 +12,11 @@ First usable version.
 - 57 automated tests, browser journey, 5-agent simulation, CI and Docker
 
 Known limitations: no notifications, English UI only, single instance, deep links instead of live booking.
+
+# Release notes v0.1.1
+
+- B2B: allowed weekdays as hard constraint (business meetups Mon to Fri in working hours), also via MCP (`allowed_weekdays`, `daily_from`, `daily_to`)
+- B2C: "Share in WhatsApp" and native share sheet on create and organiser screens
+- B2C: rich link preview (Open Graph) for invite links, public info only
+- Docs: streams B2B/B2C, stream-based roadmap, PRD v0.2, ADR-007 to ADR-009, backlog v0.2
+- 59 automated tests

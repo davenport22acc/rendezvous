@@ -12,3 +12,4 @@
 | [08 Risks and kill criteria](08-risks-and-kill-criteria.md) | When do we stop? |
 | [09 Roadmap and OKRs](09-roadmap-and-okrs.md) | What comes next? |
 | [10 Pitch narrative](10-pitch-narrative.md) | The story in nine sentences |
+| [11 Streams B2B and B2C](11-streams-b2b-b2c.md) | Who pays, who grows the network, how they connect |

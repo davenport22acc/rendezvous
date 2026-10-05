@@ -1,4 +1,4 @@
-import { api, $, $$, h, copyButtons, tokens } from './common.js';
+import { api, $, $$, h, copyButtons, tokens, wireShare } from './common.js';
 
 let kind = 'trip';
 const today = new Date();
@@ -56,6 +56,7 @@ $('#create').addEventListener('submit', async (e) => {
     $('#inviteUrl').value = r.links.inviteUrl;
     $('#personalUrl').value = r.links.personalUrl;
     $('#openPlan').href = r.links.personalUrl;
+    wireShare(r.links.inviteUrl, body.title, body.organizer.name);
     $('#create').hidden = true;
     $('#done').hidden = false;
     $('#done').scrollIntoView({ behavior: 'smooth' });

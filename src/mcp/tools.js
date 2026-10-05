@@ -73,6 +73,9 @@ export function buildMcpServer(service) {
       currency: z.string().optional(),
       options: z.array(optionSchema).optional().describe('Candidate destinations or venues (up to 12). Can be empty to only find a date.'),
       expected_participants: z.number().int().optional().describe('If set, proposals are generated automatically once this many people have answered'),
+      allowed_weekdays: z.array(z.number().int().min(0).max(6)).optional().describe('Only these weekdays (0=Sunday). For business meetings use [1,2,3,4,5]'),
+      daily_from: z.string().optional().describe('Meetup: earliest start HH:MM, e.g. 09:00'),
+      daily_to: z.string().optional().describe('Meetup: latest end HH:MM, e.g. 17:00'),
       min_attendance: z.number().int().optional().describe('Minimum people needed; default everyone'),
       organizer_name: z.string(),
       agent_name: z.string().optional().describe('Your product name, e.g. Claude, ChatGPT'),
@@ -85,6 +88,8 @@ export function buildMcpServer(service) {
       duration: { unit: a.kind === 'meetup' ? 'hours' : 'days', value: a.duration_value },
       options: (a.options || []).map((o) => ({ title: o.title, location: o.location, estCostPerPerson: o.est_cost_per_person, tags: o.tags || [], url: o.url, kind: o.kind })),
       expectedParticipants: a.expected_participants, minAttendance: a.min_attendance,
+      allowedWeekdays: a.allowed_weekdays,
+      ...(a.daily_from && a.daily_to ? { dailyHours: { from: a.daily_from, to: a.daily_to } } : {}),
       organizer: { name: a.organizer_name, agent: a.agent_name },
     });
     return ok('Plan created. Share invite_link with the group. Store personal_link for your human.', { invite_link: r.links.inviteUrl, personal_link: r.links.personalUrl, plan: brief(r.view) });

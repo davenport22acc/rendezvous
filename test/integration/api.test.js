@@ -92,3 +92,12 @@ test('concurrent joins are serialized (no lost updates)', async () => {
   const v = await h.api('GET', `/api/c/${id}`, { token: c.body.token });
   assert.equal(v.body.participants.length, 11);
 });
+
+test('invite pages carry Open Graph preview with public info only', async () => {
+  const c = await h.api('POST', '/api/c', { body: base({ title: 'Ski <opening>' }) });
+  const html = await (await fetch(`${h.baseUrl}/c/${c.body.links.coordinationId}/join`)).text();
+  assert.match(html, /property="og:title" content="David invites you: Ski &lt;opening&gt;"/);
+  assert.ok(!html.includes(c.body.links.inviteCode), 'invite code must not appear in the preview');
+  const unknown = await (await fetch(`${h.baseUrl}/c/zzzzzzzzzz/join`)).text();
+  assert.ok(!unknown.includes('og:title'));
+});

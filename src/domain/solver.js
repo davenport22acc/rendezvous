@@ -11,6 +11,13 @@ const MAX_CANDIDATES = 6000;
 
 /** Build candidate time slots for a coordination. */
 export function candidateSlots(c) {
+  const slots = candidateSlotsAll(c);
+  // Hard constraint set by the organiser, e.g. Mon-Fri for business meetups.
+  if (!c.allowedWeekdays?.length) return slots;
+  return slots.filter((s) => s.dates.every((d) => c.allowedWeekdays.includes(weekdayOf(d))));
+}
+
+function candidateSlotsAll(c) {
   const slots = [];
   const total = daysBetween(c.window.from, c.window.to);
   if (c.duration.unit === 'days') {

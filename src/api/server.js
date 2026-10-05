@@ -82,7 +82,32 @@ export function agentCard(baseUrl) {
   };
 }
 
+const escHtml = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
 export function createServer({ service, baseUrl }) {
+  // Invite pages get Open Graph tags so WhatsApp, Teams, iMessage show a rich preview.
+  // Only public invite info is used (title, organiser, window); never constraints or names of others.
+  const servePlanPage = async (res, p) => {
+    let html = await readFile(path.join(WEB, 'plan.html'), 'utf8');
+    const id = p.split('/')[2];
+    if (/\/join\/?$/.test(p)) {
+      let c = null;
+      try { c = await service.store.get(id); } catch { c = null; }
+      if (c && c.status !== 'cancelled') {
+        const org = c.participants.find((x) => x.role === 'organizer')?.name || 'Someone';
+        const len = c.duration.unit === 'days' ? `${c.duration.value} days` : `${c.duration.value} hours`;
+        const title = `${org} invites you: ${c.title}`;
+        const desc = `${len} between ${c.window.from} and ${c.window.to}. Tap to say when you can and what matters to you. Nobody sees your calendar.`;
+        const tags = [
+          ['og:title', title], ['og:description', desc], ['og:type', 'website'], ['og:site_name', 'Rendezvous'],
+          ['og:image', `${baseUrl}/static/og.png`],
+        ].map(([k, v]) => `<meta property="${k}" content="${escHtml(v)}">`).join('\n');
+        html = html.replace('<title>Rendezvous plan</title>', `<title>${escHtml(title)}</title>\n${tags}\n<meta name="description" content="${escHtml(desc)}">`);
+      }
+    }
+    send(res, 200, html, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+  };
+
   const general = new RateLimiter(Number(process.env.RDV_RATE_LIMIT || 300), 60_000);
   const creates = new RateLimiter(Number(process.env.RDV_CREATE_LIMIT || 30), 3_600_000);
 
@@ -139,7 +164,7 @@ export function createServer({ service, baseUrl }) {
       if (p === '/openapi.yaml') return serveFile(res, path.join(ROOT, 'docs', '03-architecture', 'openapi.yaml'));
       if (p === '/' ) return serveFile(res, path.join(WEB, 'index.html'));
       if (p === '/docs' || p === '/connect') return serveFile(res, path.join(WEB, 'connect.html'));
-      if (/^\/c\/[A-Za-z0-9_-]+(\/join)?\/?$/.test(p)) return serveFile(res, path.join(WEB, 'plan.html'));
+      if (/^\/c\/[A-Za-z0-9_-]+(\/join)?\/?$/.test(p)) return servePlanPage(res, p);
       if (p.startsWith('/static/')) {
         const f = path.normalize(path.join(WEB, p.slice('/static/'.length)));
         if (!f.startsWith(WEB)) return send(res, 404, 'Not found');

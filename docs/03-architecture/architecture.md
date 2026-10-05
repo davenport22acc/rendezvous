@@ -96,5 +96,35 @@ Complexity: slots × options × people, capped at 6,000 slots. 180 days × 12 op
 ## Deployment
 Single container (Dockerfile), volume for `/data`. Scale-out requires replacing FileStore with Postgres and the in-process lock with row locking (see ADR-003).
 
+## Target architecture v0.2 (two streams)
+```mermaid
+flowchart LR
+  subgraph B2B channels
+    M365[Microsoft 365 Copilot agent]
+    CS[Copilot Studio]
+    TEAMS[Teams / email notifications]
+  end
+  subgraph B2C channels
+    WEB[Web link]
+    WA[WhatsApp share / 1:1 bot]
+  end
+  subgraph Both
+    MCP[MCP endpoint]
+    A2A[A2A endpoint]
+  end
+  M365 --> MCP
+  CS --> MCP
+  WEB --> CORE
+  WA --> CORE
+  MCP --> CORE
+  A2A --> CORE
+  CORE[Core: service, solver, execution, events] --> NOTIFY[Notifier port]
+  NOTIFY --> TEAMS
+  NOTIFY --> WA
+  CORE --> ID[Identity: capability links + OAuth/Entra for B2B organisers]
+  CORE --> DB[(Postgres, EU)]
+```
+Decisions: ADR-007 (channel adapters), ADR-008 (dual identity), ADR-009 (tenancy).
+
 ## What to revisit as it grows
 Postgres store, notifications, OAuth free/busy, A2A JSON-RPC endpoint, live booking adapters, i18n (German UI first), observability (structured logs without personal data).

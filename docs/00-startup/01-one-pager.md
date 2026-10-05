@@ -19,9 +19,13 @@ A neutral coordination layer. Every participant's agent (Claude, ChatGPT, Gemini
 3. **Fairness, not majority.** The solver maximises the worst-off person's satisfaction first.
 4. **Humans approve commitments.** An agent cannot say yes for you without confirmation.
 
+## Two streams (see [11-streams-b2b-b2c.md](11-streams-b2b-b2c.md))
+- **B2B (revenue):** coordination across company borders. Access through Microsoft 365 Copilot, Copilot Studio and enterprise Claude/ChatGPT; externals via web link. 15 EUR per organiser seat per month, Enterprise from 1,500 EUR.
+- **B2C (growth):** friend groups via web link and WhatsApp, free. Funnel into B2B, later booking commissions.
+
 ## Business model (hypothesis)
-Open core. Protocol, MCP server and self-hosting are free (Apache-2.0). Paid: hosted B2B plans (cross-company scheduling, offsites) per seat, and usage-based API for agent platforms. Consumer stays free, monetised later via booking commissions.
+Open core. Protocol, MCP server and self-hosting are free (Apache-2.0). Paid: hosted B2B plans per seat, Enterprise, and usage-based API for agent platforms. Consumer stays free.
 
 ## Ask / next 90 days
-- 5 B2B pilots (cross-company meeting and offsite coordination), 20 consumer groups.
+- 5 B2B pilots on Microsoft 365 Copilot (cross-company meeting and offsite coordination), 20 consumer groups via WhatsApp share.
 - Kill or continue decision after 6 weeks against the criteria in `08-risks-and-kill-criteria.md`.

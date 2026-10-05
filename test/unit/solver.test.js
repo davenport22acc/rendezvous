@@ -111,3 +111,14 @@ test('preferred weekdays steer the trip to the weekend', () => {
   const { proposals } = solve(c);
   assert.equal(proposals[0].startDate, '2026-11-06'); // Fri-Sun
 });
+
+test('allowed weekdays: business meetup only Mon-Fri in working hours', () => {
+  const { coordination: c } = createCoordination(base({
+    kind: 'meetup', window: { from: '2026-11-06', to: '2026-11-12' }, duration: { unit: 'hours', value: 2 },
+    dailyHours: { from: '09:00', to: '17:00' }, allowedWeekdays: [1, 2, 3, 4, 5], options: [],
+  }));
+  const s = candidateSlots(c);
+  assert.ok(s.length > 0);
+  assert.ok(s.every((x) => ![0, 6].includes(new Date(x.startDate + 'T12:00:00Z').getUTCDay())));
+  assert.ok(s.every((x) => x.startTime >= '09:00' && x.startTime <= '15:00'));
+});

@@ -6,7 +6,7 @@
 4. **Nobody exposes their calendar, nobody gets the short straw.** Privacy by architecture, fairness by design.
 5. **Humans stay in charge of commitments.** Agents propose and argue; a yes needs the person.
 6. **After agreement, the work gets split.** Each person sees exactly what to book.
-7. **We start where vendors differ by definition: across company borders.** B2B pilots in DACH professional services.
+7. **Companies use Copilot, friends use WhatsApp; we are in both.** B2B across company borders pays, B2C among friends grows the network.
 8. **Open core turns standards into distribution.** Free protocol and server, paid hosting and API.
 9. **The ask:** 5 pilot partners and 6 weeks to hit the kill criteria.
 

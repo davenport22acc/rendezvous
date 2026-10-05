@@ -51,3 +51,15 @@ export function colorFor(name) {
 export function fmtDay(d, opts = { weekday: 'short', day: 'numeric', month: 'short' }) {
   return new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { ...opts, timeZone: 'UTC' });
 }
+
+/** Wire WhatsApp + native share for an invite link. */
+export function wireShare(url, title, organizer) {
+  const text = `${organizer} invites you to plan "${title}". Say when you can and what matters to you (nobody sees your calendar): ${url}`;
+  const wa = document.getElementById('waShare');
+  if (wa) wa.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  const nb = document.getElementById('nativeShare');
+  if (nb && navigator.share) {
+    nb.hidden = false;
+    nb.onclick = () => navigator.share({ title, text, url }).catch(() => {});
+  }
+}

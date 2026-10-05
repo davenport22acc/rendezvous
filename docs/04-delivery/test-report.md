@@ -1,13 +1,13 @@
-# Test report v0.1
+# Test report v0.1.1
 
 Date: 5 October 2026. Environment: Node 22.22, Linux, Chromium (Playwright 1.5x).
 
 ## Result
 | Suite | Tests | Pass | Fail |
 |---|---|---|---|
-| Unit (`test/unit`) | 48 | 48 | 0 |
-| Integration (`test/integration`) | 9 | 9 | 0 |
-| **Total `npm test`** | **57** | **57** | **0** |
+| Unit (`test/unit`) | 49 | 49 | 0 |
+| Integration (`test/integration`) | 10 | 10 | 0 |
+| **Total `npm test`** | **59** | **59** | **0** |
 | Browser journey (`test/e2e/ui_journey.py`) | 1 | 1 | 0 |
 | Simulation (`npm run simulate`) | 1 | agreed in round 2 | |
 

@@ -1,4 +1,4 @@
-import { api, $, $$, h, copyButtons, tokens, colorFor, fmtDay } from './common.js';
+import { api, $, $$, h, copyButtons, tokens, colorFor, fmtDay, wireShare } from './common.js';
 
 const id = location.pathname.split('/')[2];
 const frag = new URLSearchParams(location.hash.slice(1));
@@ -86,6 +86,7 @@ function render() {
   $('#organizer').hidden = !isOrg || ['agreed', 'cancelled'].includes(v.status);
   if (isOrg) {
     $('#invite').value = `${location.origin}/c/${v.id}/join#code=${v.inviteCode}`;
+    wireShare($('#invite').value, v.title, v.me.name);
     $('#btnPropose').hidden = !['collecting', 'stalled'].includes(v.status);
     $('#btnPropose').disabled = v.participants.length < 2;
     $('#btnPropose').title = v.participants.length < 2 ? 'Invite at least one more person first' : '';

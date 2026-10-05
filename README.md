@@ -23,7 +23,7 @@ Rendezvous is a neutral coordination layer for group plans. Every participant's 
 ```bash
 npm ci
 npm start               # http://localhost:8787  (web app, /mcp, /.well-known/agent-card.json)
-npm test                # 57 tests
+npm test                # 59 tests
 npm run simulate        # five agents from five vendors negotiate a trip
 ```
 Docker: `docker build -t rendezvous . && docker run -p 8787:8787 -v rdv:/data rendezvous`

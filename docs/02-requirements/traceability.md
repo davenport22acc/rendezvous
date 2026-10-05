@@ -25,3 +25,6 @@
 | NFR-04 | domain/time.js | time.test |
 | NFR-06 | web/*.css | e2e/ui_journey.py (390 px) |
 | NFR-08 | store withLock | api.test: concurrent joins |
+| CORE-05 (v0.2) | model allowedWeekdays, solver.candidateSlots filter, MCP allowed_weekdays | solver.test: business meetup Mon-Fri |
+| B2C-01 (v0.2) | web/common.js wireShare (WhatsApp, native share) | e2e journey (create screen) |
+| B2C-02 (v0.2) | api/server.js servePlanPage Open Graph | api.test: preview with public info only |
