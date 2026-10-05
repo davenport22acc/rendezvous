@@ -28,3 +28,9 @@ Method: walked the full journey on a 390 px phone viewport as two personas (Oliv
 - Tool names and the server instructions were enough for an agent to run the loop without extra prompting in the SDK test.
 - Error codes are actionable (`human_confirmation_required` tells the agent exactly what to do).
 - Open: agents cannot be notified of state changes; they must call `rendezvous_get_plan`. Add webhooks or A2A push in v0.3.
+
+## Screens (390 px, after fixes)
+
+| Landing | Answers | Proposals | Agreed |
+|---|---|---|---|
+| ![](screens/01-landing.jpg) | ![](screens/04-answers.jpg) | ![](screens/06-proposals.jpg) | ![](screens/08-agreed-friend.jpg) |
