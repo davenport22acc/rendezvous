@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rendezvous: one plan, every calendar</title>
+<meta name="description" content="Your agents agree on the date and the plan. You just say yes.">
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28">Rendezvous</a>
+    <nav><a href="/connect">Connect your agent</a></nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Five calendars, three opinions, one plan.</h1>
+      <p class="lede">Each person's AI agent (or the person, with a link) shares only when they are busy and what they care about. Rendezvous finds the dates and options that work for everyone, the group votes, and the bookings get split up.</p>
+    </div>
+    <div class="art" aria-hidden="true"><img src="/static/converge.svg" alt="" width="320" height="240"></div>
+  </section>
+
+  <ol class="steps" aria-label="How it works">
+    <li><strong>Start a plan</strong><br><span class="muted small">Dates, length, a few options. Or let your agent do it.</span></li>
+    <li><strong>Everyone answers</strong><br><span class="muted small">Busy times and must-haves. Nobody sees anyone else's calendar.</span></li>
+    <li><strong>Vote on fair proposals</strong><br><span class="muted small">Ranked so nobody gets the short straw.</span></li>
+    <li><strong>Split the bookings</strong><br><span class="muted small">Flights, stay, activities, each with an owner.</span></li>
+  </ol>
+
+  <form class="card" id="create" novalidate>
+    <h2>Start a plan</h2>
+    <div class="seg" role="group" aria-label="Type">
+      <button type="button" data-kind="trip" aria-pressed="true">Trip (days)</button>
+      <button type="button" data-kind="meetup" aria-pressed="false">Meetup (hours)</button>
+    </div>
+    <label for="title">What are you planning?</label>
+    <input id="title" required maxlength="120" placeholder="Long weekend with the climbing crew">
+    <div class="row">
+      <div><label for="from">Earliest date</label><input id="from" type="date" required></div>
+      <div><label for="to">Latest date</label><input id="to" type="date" required></div>
+      <div><label for="len"><span id="lenLabel">Days</span></label><input id="len" type="number" min="1" max="21" value="3" required></div>
+    </div>
+    <div class="row" id="hoursRow" hidden>
+      <div><label for="hFrom">Not before</label><input id="hFrom" type="time" value="18:00"></div>
+      <div><label for="hTo">Not after</label><input id="hTo" type="time" value="23:00"></div>
+    </div>
+
+    <label>Options to choose from <span class="hint">(optional; leave empty to only find a date)</span></label>
+    <div class="optlist" id="opts"></div>
+    <button type="button" class="btn ghost small" id="addOpt">+ Add option</button>
+    <p class="hint">Tags let people require or veto things, for example: beach, hiking, city, vegan.</p>
+
+    <div class="row">
+      <div><label for="name">Your name</label><input id="name" required maxlength="60" placeholder="David"></div>
+      <div><label for="expected">Group size <span class="hint">(optional)</span></label><input id="expected" type="number" min="2" max="20" placeholder="e.g. 4"></div>
+      <div><label for="tz">Time zone</label><input id="tz" value="Europe/Vienna"></div>
+    </div>
+    <div class="actions"><button class="btn signal" type="submit">Create plan</button><span class="err" id="err" role="alert"></span></div>
+  </form>
+
+  <section class="card" id="done" hidden>
+    <h2>Your plan is ready</h2>
+    <label for="inviteUrl">1. Send this invite link to the group</label>
+    <div class="copy"><input id="inviteUrl" readonly><button class="btn small" data-copy="inviteUrl" type="button">Copy</button></div>
+    <div class="actions"><a class="btn signal" id="waShare" href="#" target="_blank" rel="noopener noreferrer">Share in WhatsApp</a><button class="btn ghost" id="nativeShare" type="button" hidden>Share…</button></div>
+    <label for="personalUrl">2. Keep your personal link</label>
+    <div class="copy"><input id="personalUrl" readonly><button class="btn small ghost" data-copy="personalUrl" type="button">Copy</button></div>
+    <p class="warn">The personal link is your key to this plan. This browser remembers it, but save it somewhere if you switch devices. Do not share it.</p>
+    <div class="actions"><a class="btn signal" id="openPlan" href="#">Open the plan and add your answers</a></div>
+  </section>
+
+  <footer>Rendezvous v0.1 · Open source under Apache-2.0 · Only free/busy is stored, never event details, and it is deleted 30 days after the plan window. <a href="/connect">Agent and API docs</a></footer>
+</div>
+<script src="/static/create.js" type="module"></script>
+</body>
+</html>

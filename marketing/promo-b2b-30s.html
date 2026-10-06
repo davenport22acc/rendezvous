@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rendezvous: 30s Promo B2B</title>
+<style>
+  :root { --paper:#f5f0e6; --card:#fffdf8; --ink:#1f1b16; --ink2:#5b5348; --line:#d9cfbd; --signal:#c4512f; --go:#2f6b4f; --gosoft:#dcebe1; --no:#9a3b2a; --nosoft:#f4ddd5;
+    --serif:'Fraunces','DejaVu Serif',Georgia,serif; --sans:'Instrument Sans','DejaVu Sans',system-ui,sans-serif; }
+  html,body{margin:0;height:100%;background:#111;}
+  #stage{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--sans);margin:0 auto;}
+  .scene{position:absolute;inset:0;opacity:0;}
+  .cap{position:absolute;left:80px;right:80px;bottom:70px;font:600 46px/1.15 var(--serif);letter-spacing:-0.01em;}
+  .cap small{display:block;font:500 24px/1.4 var(--sans);color:var(--ink2);margin-top:12px;letter-spacing:0;}
+  .bubble{position:absolute;max-width:420px;padding:14px 20px;border-radius:22px;font:500 24px/1.3 var(--sans);background:var(--card);border:1px solid var(--line);box-shadow:0 2px 0 rgba(0,0,0,.04);}
+  .bubble.me{background:#dcf5d0;border-color:#bfe3ad;}
+  .counter{position:absolute;right:80px;top:60px;font:600 96px/1 var(--serif);color:var(--signal);}
+  .counter span{display:block;font:500 22px var(--sans);color:var(--ink2);text-align:right;}
+  .agent{position:absolute;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;text-align:center;font:600 22px/1.15 var(--sans);color:#fff;}
+  .agent i{display:block;font-style:normal;font-size:15px;font-weight:500;opacity:.85;margin-top:4px;}
+  .wall{position:absolute;width:6px;background:var(--ink);border-radius:3px;}
+  .hub{z-index:2;position:absolute;left:565px;top:180px;width:150px;height:150px;border-radius:50%;background:var(--signal);display:grid;place-items:center;color:#fff;font:600 22px var(--serif);}
+  .busy{position:absolute;width:64px;height:30px;border-radius:7px;background:repeating-linear-gradient(135deg,var(--nosoft) 0 6px,#fff 6px 12px);border:2px solid var(--no);}
+  .card{position:absolute;left:330px;top:70px;width:620px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 32px;display:grid;grid-template-columns:130px 1fr;gap:26px;}
+  .datebox{background:var(--ink);color:var(--paper);border-radius:16px;text-align:center;padding:18px 6px;font-family:var(--serif);}
+  .datebox b{display:block;font-size:56px;line-height:1;font-weight:500;}
+  .datebox span{font:500 18px var(--sans);opacity:.85;}
+  .card h3{margin:0 0 6px;font:600 36px var(--serif);}
+  .reason{font:500 20px/1.5 var(--sans);color:var(--ink2);}
+  .reason::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--go);margin-right:10px;vertical-align:middle;}
+  .votes{display:flex;gap:10px;margin-top:16px;}
+  .vote{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px var(--sans);color:#fff;background:#cfc6b5;}
+  .vote.on{background:var(--go);}
+  .confirm{position:absolute;right:120px;top:400px;background:var(--ink);color:var(--paper);border-radius:18px;padding:16px 22px;font:500 22px/1.35 var(--sans);width:330px;}
+  .confirm b{color:#ffd9cc;}
+  .task{position:absolute;left:300px;width:680px;display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 22px;font:500 26px var(--sans);}
+  .box{width:32px;height:32px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:700;}
+  .box.on{background:var(--go);border-color:var(--go);}
+  .owner{font:500 20px var(--sans);color:var(--ink2);}
+  .logo{position:absolute;left:50%;top:190px;transform:translateX(-50%);display:flex;align-items:center;gap:22px;font:600 92px/1 var(--serif);letter-spacing:-0.02em;}
+  .mark{width:96px;height:96px;border-radius:24px;background:var(--ink);position:relative;}
+  .mark::after{content:'';position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:var(--signal);}
+  .claim{position:absolute;left:0;right:0;top:330px;text-align:center;font:500 40px var(--serif);}
+  .sub{position:absolute;left:0;right:0;top:410px;text-align:center;font:500 26px var(--sans);color:var(--ink2);}
+  .url{position:absolute;left:0;right:0;top:500px;text-align:center;font:600 24px var(--sans);color:var(--signal);}
+  .progress{position:absolute;left:0;bottom:0;height:5px;background:var(--signal);}
+  .controls{text-align:center;margin:14px;font:14px system-ui;color:#ddd;}
+  .controls button{font:inherit;padding:6px 14px;border-radius:999px;border:0;cursor:pointer;}
+</style>
+<style>
+  .mail{position:absolute;left:80px;width:760px;display:grid;grid-template-columns:240px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;font:500 21px/1.3 var(--sans);}
+  .mail b{font-weight:600;color:var(--ink2);font-size:18px;}
+  .tile{position:absolute;width:230px;height:150px;border-radius:20px;color:#fff;padding:18px 20px;box-sizing:border-box;font:600 24px/1.2 var(--sans);}
+  .tile i{display:block;font-style:normal;font:500 17px var(--sans);opacity:.85;margin-top:8px;}
+  .tile span{position:absolute;left:20px;bottom:16px;font:600 18px var(--sans);background:rgba(255,255,255,.2);padding:4px 10px;border-radius:999px;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="scene" id="s1">
+    <div class="counter"><b id="cnt">0</b><span id="cntl">Mails</span></div>
+    <div class="mail" style="top:50px"><b>@energie-nord.at</b>Leider nicht am Dienstag, Vorstandssitzung.</div>
+    <div class="mail" style="top:120px"><b>@beratung.at</b>Neuer Vorschlag anbei, drei Optionen.</div>
+    <div class="mail" style="top:190px"><b>@partner-it.de</b>Ich frage nochmal bei Herrn Dr. M. nach.</div>
+    <div class="mail" style="top:260px"><b>@energie-nord.at</b>Option 2 geht doch nicht, sorry.</div>
+    <div class="mail" style="top:330px"><b>@kanzlei-wien.at</b>Bin erst ab KW 48 wieder verfügbar.</div>
+    <div class="mail" style="top:400px"><b>@beratung.at</b>Dann neuer Anlauf nächste Woche?</div>
+    <div class="cap">Ein Termin über Firmengrenzen kostet eine Woche.</div>
+  </div>
+  <div class="scene" id="s2">
+    <div class="tile" style="left:70px;top:90px;background:#2d5d86">Energie Nord AG<i>Kunde, 3 Personen</i><span>Copilot</span></div>
+    <div class="tile" style="left:370px;top:90px;background:#9a3b2a">Beratung<i>Projektteam, 1 Person</i><span>Claude</span></div>
+    <div class="tile" style="left:670px;top:90px;background:#2f6b4f">IT-Partner<i>1 Person</i><span>ChatGPT</span></div>
+    <div class="tile" style="left:970px;top:90px;background:#b07a1e">Kanzlei<i>Externe Juristin</i><span>ohne Agent</span></div>
+    <div class="wall" style="left:331px;top:80px;height:180px"></div>
+    <div class="wall" style="left:631px;top:80px;height:180px"></div>
+    <div class="wall" style="left:931px;top:80px;height:180px"></div>
+    <div class="cap">Jede Firma hat ihren Agenten.<small>Keiner davon redet mit den anderen.</small></div>
+  </div>
+  <div class="scene" id="s3">
+    <svg width="1280" height="720" style="position:absolute;inset:0" id="paths"></svg>
+    <div class="hub" id="hub">Rendezvous</div>
+    <div class="cap">Rendezvous ist der neutrale Tisch.<small>Geteilt werden nur Busy-Zeiten. Kein Kalender verlässt die Firma.</small></div>
+  </div>
+  <div class="scene" id="s4">
+    <div class="card">
+      <div class="datebox"><b>19</b><span>Nov, Do<br>10 bis 12 Uhr</span></div>
+      <div>
+        <h3>Lenkungsausschuss</h3>
+        <div class="reason">Alle 6 aus 4 Organisationen können</div>
+        <div class="reason">In den Kernzeiten, Mo bis Fr</div>
+        <div class="reason">Teams-Link für Remote</div>
+        <div class="votes" id="votes"><div class="vote">E</div><div class="vote">E</div><div class="vote">E</div><div class="vote">B</div><div class="vote">I</div><div class="vote">K</div></div>
+      </div>
+    </div>
+    <div class="confirm" id="confirm">Copilot: „Do 19. Nov, 10 bis 12 Uhr passt für alle. <b>Soll ich für Sie zusagen?</b>“</div>
+    <div class="cap">Ein Termin in Minuten.<small>Zugesagt wird nur mit Ihrem OK.</small></div>
+  </div>
+  <div class="scene" id="s5">
+    <div class="task" style="top:80px"><div class="box">✓</div><div>Kalendereinladung an alle 6</div><div class="owner">automatisch</div></div>
+    <div class="task" style="top:170px"><div class="box">✓</div><div>Teams-Link</div><div class="owner">Organisator</div></div>
+    <div class="task" style="top:260px"><div class="box">✓</div><div>Agenda verschicken</div><div class="owner">Beratung</div></div>
+    <div class="cap">Einladung, Link, Agenda: erledigt.</div>
+  </div>
+  <div class="scene" id="s6">
+    <div class="logo"><div class="mark"></div>Rendezvous</div>
+    <div class="claim">Termine über Firmengrenzen.</div>
+    <div class="sub">Direkt in Microsoft Copilot. Mit Claude, ChatGPT oder per Link.</div>
+    <div class="url">Jetzt Pilotpartner werden</div>
+  </div>
+  <div class="progress" id="prog"></div>
+</div>
+<div class="controls"><button id="play">▶ Abspielen</button></div>
+<script>
+const D = 30;
+const SCENES = [['s1',0,5.2],['s2',5,10.2],['s3',10,16.2],['s4',16,22.2],['s5',22,27.2],['s6',27,30.5]];
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const agents = [[185,165,'#2d5d86'],[485,165,'#9a3b2a'],[795,165,'#2f6b4f'],[1085,165,'#b07a1e']];
+const svg = $('paths');
+agents.forEach(([x, y, c], i) => {
+  svg.insertAdjacentHTML('beforeend', `<path id="p${i}" d="M${x} ${y} Q ${(x + 640) / 2} ${y - 70}, 640 330" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="${x - 70}" y="${y - 45}" width="140" height="90" rx="16" fill="${c}"/>`);
+  for (let k = 0; k < 2; k++) $('s3').insertAdjacentHTML('beforeend', `<div class="busy" id="b${i}${k}"></div>`);
+});
+document.querySelectorAll('#paths path').forEach((p) => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.dataset.len = L; });
+$('hub').style.top = '255px';
+
+function render(t) {
+  for (const [id, a, b] of SCENES) {
+    const el = $(id);
+    const fin = clamp((t - a) / 0.4), fout = clamp((b - t) / 0.4);
+    el.style.opacity = Math.min(fin, fout);
+    el.style.transform = `translateY(${(1 - ease(fin)) * 18}px)`;
+  }
+  [...$('s1').querySelectorAll('.mail')].forEach((m, i) => {
+    const k = ease((t - 0.3 - i * 0.5) / 0.35);
+    m.style.opacity = k; m.style.transform = `translateX(${(1 - k) * -30}px)`;
+  });
+  if (t < 3.6) { $('cnt').textContent = Math.round(23 * ease(t / 3.4)); $('cntl').textContent = 'Mails'; }
+  else { $('cnt').textContent = Math.min(6, 1 + Math.floor((t - 3.6) / 0.25)); $('cntl').textContent = 'Tage'; }
+  [...$('s2').querySelectorAll('.wall')].forEach((w, i) => { w.style.transform = `scaleY(${ease((t - 6.6 - i * 0.2) / 0.5)})`; w.style.transformOrigin = 'top'; });
+  [...$('s2').querySelectorAll('.tile')].forEach((a, i) => { a.style.transform = `scale(${0.7 + 0.3 * ease((t - 5.2 - i * 0.15) / 0.4)})`; });
+  document.querySelectorAll('#paths path').forEach((p, i) => {
+    p.style.strokeDashoffset = p.dataset.len * (1 - ease((t - 10.3 - i * 0.15) / 1.2));
+    for (let k = 0; k < 2; k++) {
+      const b = $(`b${i}${k}`);
+      const u = ease((t - 11.6 - i * 0.2 - k * 0.6) / 1.4);
+      const pt = p.getPointAtLength(p.dataset.len * u);
+      b.style.left = `${pt.x - 32}px`; b.style.top = `${pt.y - 15}px`;
+      b.style.opacity = u > 0 && u < 0.8 ? 1 : 0;
+    }
+  });
+  $('hub').style.transform = `scale(${1 + 0.06 * Math.sin(Math.max(0, t - 12) * 5) * clamp((15 - t) / 3)})`;
+  $('confirm').style.opacity = ease((t - 17.6) / 0.4) * (1 - ease((t - 19.6) / 0.3));
+  [...$('votes').children].forEach((v, i) => v.classList.toggle('on', t > 18.4 + i * 0.4));
+  [...$('s5').querySelectorAll('.task')].forEach((tk, i) => {
+    const k = ease((t - 22.3 - i * 0.35) / 0.35);
+    tk.style.opacity = k; tk.style.transform = `translateX(${(1 - k) * -40}px)`;
+    tk.querySelector('.box').classList.toggle('on', t > 23.6 + i * 0.7);
+  });
+  $('s6').querySelector('.logo').style.transform = `translateX(-50%) scale(${0.9 + 0.1 * ease((t - 27) / 0.6)})`;
+  $('prog').style.width = `${(100 * t) / D}%`;
+}
+window.render = render;
+render(0);
+let start = null;
+$('play').onclick = () => { start = performance.now(); requestAnimationFrame(function loop(now) { const t = (now - start) / 1000; render(Math.min(t, D)); if (t < D) requestAnimationFrame(loop); }); };
+</script>
+</body>
+</html>

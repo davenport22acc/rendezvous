@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rendezvous plan</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28">Rendezvous</a>
+    <nav><a href="/connect">Connect your agent</a></nav>
+  </header>
+
+  <!-- Join screen -->
+  <section id="join" hidden>
+    <p class="muted" id="joinFrom"></p>
+    <h1 id="joinTitle"></h1>
+    <p class="lede" id="joinMeta"></p>
+    <form class="card" id="joinForm">
+      <label for="joinName">Your name, as the group knows you</label>
+      <input id="joinName" required maxlength="60" autocomplete="given-name">
+      <div class="actions"><button class="btn signal" type="submit">Join the plan</button><span class="err" id="joinErr" role="alert"></span></div>
+      <p class="hint">Prefer to let your AI agent handle it? Give it this page's link and see <a href="/connect">how to connect</a>.</p>
+    </form>
+  </section>
+
+  <!-- Plan screen -->
+  <section id="plan" hidden>
+    <p class="muted small" id="planMeta"></p>
+    <h1 id="planTitle"></h1>
+    <span class="status" id="planStatus"></span>
+    <div class="next" id="nextStep" role="status"></div>
+
+    <div class="card flat">
+      <h3>Who's in</h3>
+      <div class="people" id="people"></div>
+    </div>
+
+    <form class="card" id="answers" hidden>
+      <h2>Your answers</h2>
+      <p class="muted small">Only you see these. Others only see that you answered.</p>
+      <label>Days you can't make it <span class="hint">(tap to block)</span></label>
+      <div class="days" id="days"></div>
+      <label for="ics">Or import a calendar link <span class="hint">(secret iCal/ICS address; only busy times are read, the link is not stored)</span></label>
+      <input id="ics" type="url" placeholder="webcal://... or https://.../basic.ics" inputmode="url">
+      <div id="prefs">
+        <div class="row">
+          <div><label for="budget">Max budget per person <span class="hint" id="cur"></span></label><input id="budget" type="number" min="0" placeholder="no limit"></div>
+          <div><label for="origin">Travelling from</label><input id="origin" maxlength="60" placeholder="Vienna or VIE"></div>
+        </div>
+        <div id="tagBlock">
+          <label>Must have</label><div class="chips" id="must"></div>
+          <label>Dealbreakers</label><div class="chips" id="veto"></div>
+        </div>
+        <label>Preferred days</label><div class="chips" id="wd"></div>
+      </div>
+      <div class="actions"><button class="btn signal" type="submit" id="saveBtn">Save my answers</button><span class="err" id="ansErr" role="alert"></span></div>
+    </form>
+
+    <div class="card" id="organizer" hidden>
+      <h3>Organizer</h3>
+      <label for="invite">Invite link</label>
+      <div class="copy"><input id="invite" readonly><button class="btn small" data-copy="invite" type="button">Copy</button></div>
+      <div class="actions"><a class="btn signal small" id="waShare" href="#" target="_blank" rel="noopener noreferrer">Share in WhatsApp</a><button class="btn ghost small" id="nativeShare" type="button" hidden>Share…</button></div>
+      <div class="actions">
+        <button class="btn" id="btnPropose" type="button">Generate proposals now</button>
+        <button class="btn ghost" id="btnReopen" type="button">Reopen answers</button>
+        <button class="btn ghost" id="btnCancel" type="button">Cancel plan</button>
+      </div>
+      <p class="hint">Proposals are generated automatically once everyone has answered (if you set a group size). People who have not answered count as free.</p>
+    </div>
+
+    <section id="voting" hidden>
+      <h2 id="roundTitle"></h2>
+      <p class="muted small" id="roundHint"></p>
+      <div id="proposals"></div>
+      <div class="actions" id="voteActions"><button class="btn signal" id="btnVote" type="button">Send my votes</button><span class="err" id="voteErr" role="alert"></span></div>
+    </section>
+
+    <section class="card" id="stalled" hidden>
+      <h2>No agreement yet</h2>
+      <ul id="diag"></ul>
+    </section>
+
+    <section id="agreed" hidden>
+      <div class="proposal" id="agreedCard"></div>
+      <div class="actions"><a class="btn" id="icsLink" href="#">Add to my calendar</a></div>
+      <div class="card">
+        <h2>Who books what</h2>
+        <p class="muted small" id="cost"></p>
+        <ul class="tasks" id="tasks"></ul>
+      </div>
+    </section>
+
+    <section class="card flat" id="myLink">
+      <label for="personal">Your personal link <span class="hint">(your key to this plan, do not share)</span></label>
+      <div class="copy"><input id="personal" readonly><button class="btn small ghost" data-copy="personal" type="button">Copy</button></div>
+    </section>
+  </section>
+
+  <section id="lost" hidden class="card">
+    <h2>We could not open this plan</h2>
+    <p id="lostMsg">Open it with your personal link or the invite link you received.</p>
+  </section>
+
+  <footer>Rendezvous v0.1 · Only free/busy is stored and deleted 30 days after the plan window.</footer>
+</div>
+<script src="/static/plan.js" type="module"></script>
+</body>
+</html>
