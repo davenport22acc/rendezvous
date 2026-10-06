@@ -16,3 +16,4 @@
 | [12 Pitch scripts](12-pitch-scripts.md) | Video storylines, elevator and long pitch |
 | [13 Critical review](13-critical-review.md) | Red team: startup, sellability, security, moat, exit |
 | [14 GTM validation playbook](14-gtm-validation-playbook.md) | ICP, messaging, pricing test, 6-week plan |
+| [15 Re-run P1/P2](15-rerun-p1-p2-startup-builder.md) | Platform built-ins check, verdict and remaining options |

@@ -1,5 +1,7 @@
 # GTM validation playbook (6 weeks)
 
+> **Superseded in part (5 Oct 2026):** the startup-builder re-run (doc 15) found the offsite segment crowded (Nowadays, Comtev, Planwell). Only segment 1 (project consortia) remains, and only after 5 validation interviews.
+
 Scope: go-to-market for **validation**, not scale. Built on the repositioned B2B wedge from the critical review. B2C runs as zero-effort funnel.
 
 ## 1. Ideal customer profile
